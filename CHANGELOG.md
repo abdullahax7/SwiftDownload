@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Download videos from YouTube and other video sites: paste the page link in Add URL and pick a quality (or audio only).
+- Needs yt-dlp, which is not bundled: install it and set its path in Options > Media. HD qualities also need FFmpeg.
+- Pause, resume, cancel and the per-download speed limit work for these downloads.
+
 ## 1.2.3
 
 - Media downloads now show size, quality and format in detail: resolution, frame rate, video and audio codecs, audio channels, bitrate, the file type it will be saved as, and a table of every available format.
