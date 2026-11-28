@@ -10,6 +10,11 @@
  *   in SwiftDownload's Media detector.
  * - Opens clicked magnet: links in SwiftDownload (magnet.js) and adds "Download with
  *   SwiftDownload" to the context menu of links, images, video and audio.
+ * - Videos on pages (YouTube and other sites): the page script's "Download video" button asks
+ *   SwiftDownload, which reads the page address with yt-dlp, for the qualities and sends the
+ *   chosen one back.
+ * - Keeps itself current: SwiftDownload ships the extension files and says which version it has;
+ *   when that is newer than the running one, the extension reloads itself from disk.
  * - Talks only to the native messaging host "com.swiftdownload.host". If SwiftDownload cannot
  *   be reached, the browser keeps the download.
  *
@@ -110,10 +115,71 @@ async function setAppStatus(resp) {
   return appStatus;
 }
 
+/** This extension's version; SwiftDownload compares it with the files it ships. */
+const MY_VERSION = (() => {
+  try {
+    return String(ext.runtime.getManifest().version || '');
+  } catch (e) {
+    return '';
+  }
+})();
+
+/**
+ * Features of the app at the last successful ping. Kept in storage.local so the page button can
+ * be offered while SwiftDownload is closed (asking for the qualities starts it).
+ */
+let appFeatures = [];
+const featuresReady = ext.storage.local.get({ appFeatures: [] }).then(
+  (s) => {
+    if (Array.isArray(s.appFeatures)) appFeatures = s.appFeatures;
+  },
+  () => undefined
+);
+
+function newerVersion(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < 4; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  return false;
+}
+
+/**
+ * SwiftDownload replaced the extension files (an app update): load them. Tried once per shipped
+ * version, so an extension that was loaded from another folder does not reload in a loop.
+ */
+async function checkExtensionUpdate(shipped) {
+  if (typeof shipped !== 'string' || !MY_VERSION || !/^\d+(\.\d+){1,3}$/.test(shipped) || !newerVersion(shipped, MY_VERSION)) return false;
+  const { reloadTried } = await ext.storage.local.get({ reloadTried: '' });
+  if (reloadTried === shipped) return false;
+  await ext.storage.local.set({ reloadTried: shipped });
+  try {
+    ext.runtime.reload();
+  } catch (e) {
+    return false;
+  }
+  return true;
+}
+
 async function ping() {
-  const status = await setAppStatus(await sendNative({ type: 'ping' }));
-  if (status.state === 'connected') void reportAll();
+  const resp = await sendNative({ type: 'ping', extVersion: MY_VERSION });
+  const status = await setAppStatus(resp);
+  if (status.state === 'connected') {
+    void reportAll();
+    await featuresReady;
+    if (JSON.stringify(status.features) !== JSON.stringify(appFeatures)) {
+      appFeatures = status.features;
+      void ext.storage.local.set({ appFeatures }).catch(() => undefined);
+    }
+    void checkExtensionUpdate(resp.extensionVersion).catch(() => undefined);
+  }
   return status;
+}
+
+const PING_EVERY_MS = 10 * 60_000;
+
+/** A ping now and then while pages are in use: notices app updates (new extension files). */
+function maybePing() {
+  if (Date.now() - (appStatus.checkedAt || 0) > PING_EVERY_MS) void ping().catch(() => undefined);
 }
 
 function setBadge(text, color, title, tabId) {
@@ -591,6 +657,51 @@ async function downloadItem(tabId, id, selection = {}) {
   );
 }
 
+// ------------------------------------------------------------------ videos on pages (yt-dlp)
+
+const pageFormatCache = new Map(); // "tabId\nurl" -> { at, resp }
+
+/** The page address a frame reports, accepted only for the frame's own origin. */
+function pageUrlOf(msg, sender) {
+  const url = typeof msg.url === 'string' ? msg.url : '';
+  const frame = sender.url || (sender.tab && sender.tab.url) || '';
+  try {
+    if (!C.isHttp(url) || url.length > 4096 || new URL(url).origin !== new URL(frame).origin) return null;
+  } catch (e) {
+    return null;
+  }
+  return url;
+}
+
+/** Qualities of the video on a page, read by SwiftDownload with yt-dlp. */
+async function pageFormats(tabId, url) {
+  const key = `${tabId}\n${url}`;
+  const hit = pageFormatCache.get(key);
+  if (hit && Date.now() - hit.at < 120_000) return hit.resp;
+  const resp = await sendNative({ type: 'site-inspect', url, userAgent: navigator.userAgent, cookie: await cookieHeader(url) });
+  if (resp && resp.ok && resp.media) {
+    const out = { ok: true, title: typeof resp.title === 'string' ? resp.title : '', media: resp.media, note: typeof resp.note === 'string' ? resp.note : null };
+    pageFormatCache.set(key, { at: Date.now(), resp: out });
+    for (const [k, v] of pageFormatCache) if (Date.now() - v.at > 120_000 || pageFormatCache.size > 40) pageFormatCache.delete(k);
+    if (appStatus.state !== 'connected') void setAppStatus({ ok: true, version: appStatus.version, features: appFeatures });
+    return out;
+  }
+  if (resp && resp.code && /NOT_|NO_HOST/.test(resp.code)) {
+    const st = await setAppStatus(resp);
+    return { ok: false, error: st.message, offline: true };
+  }
+  if (resp && /invalid message|Unknown channel/i.test(resp.error || '')) return { ok: false, error: 'Update SwiftDownload: this version cannot download videos from pages.' };
+  return { ok: false, error: (resp && resp.error) || 'No downloadable video was found on this page.' };
+}
+
+/** Sends the chosen quality of a page video to SwiftDownload. */
+function pageDownload(tabId, url, msg) {
+  const video = typeof msg.video === 'string' && /^(none|best|h\d{1,5})$/.test(msg.video) ? msg.video : null;
+  const audio = typeof msg.audio === 'string' && /^(audio|mp3)$/.test(msg.audio) ? msg.audio : null;
+  const title = typeof msg.title === 'string' ? msg.title.slice(0, 300) : null;
+  return sendToApp(url, null, null, { kind: 'site', video, audio, title }, tabId);
+}
+
 /** Streams of a tab (newest first) for blob:/MSE players. */
 function tabStreams(tabId) {
   const entry = tabs[tabId];
@@ -646,8 +757,20 @@ ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case 'tab-media':
       return reply(tabMedia(tabId));
     case 'player-sources':
-      // Floating button: what can be downloaded for a player on this page?
-      return reply(tabsReady.then(() => ({ streams: tabStreams(tabId), appStatus })));
+      // Floating button: what can be downloaded for a player on this page? `site`: SwiftDownload
+      // can read the page itself with yt-dlp.
+      maybePing();
+      return reply(Promise.all([tabsReady, featuresReady]).then(() => ({ streams: tabStreams(tabId), appStatus, site: appFeatures.includes('site') })));
+    case 'page-formats': {
+      if (!sender.tab) return false;
+      const url = pageUrlOf(msg, sender);
+      return reply(url ? pageFormats(tabId, url) : { ok: false, error: 'This page cannot be read.' });
+    }
+    case 'page-download': {
+      if (!sender.tab) return false;
+      const url = pageUrlOf(msg, sender);
+      return reply(url ? pageDownload(tabId, url, msg) : { ok: false, error: 'This page cannot be read.' });
+    }
     case 'inspect':
       return reply(inspectItem(tabId, String(msg.id || '')));
     case 'download':
@@ -691,6 +814,11 @@ async function onMenu(info, tab) {
   if (info.linkUrl) return sendToApp(info.linkUrl, pageUrl, null, {}, tabId);
   return null;
 }
+
+// Browser start and (re)load of the extension: learn what the app offers and whether it ships
+// newer extension files.
+ext.runtime.onStartup.addListener(() => void ping().catch(() => undefined));
+ext.runtime.onInstalled.addListener(() => void ping().catch(() => undefined));
 
 if (ext.contextMenus) {
   ext.runtime.onInstalled.addListener(createMenu);

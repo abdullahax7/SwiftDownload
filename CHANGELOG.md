@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- yt-dlp and FFmpeg are now included: nothing extra to install for YouTube and other video sites, HD video and MP3.
+- New Download video button on video players in your browser: pick a quality (highest first), audio only or MP3.
+- The browser extension now updates itself together with the app. This one time, after updating, open your browser's extensions page and click the reload arrow on SwiftDownload.
+
 ## 1.3.0
 
 - Download videos from YouTube and other video sites: paste the page link in Add URL and pick a quality (or audio only).

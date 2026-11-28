@@ -1,12 +1,12 @@
 {
-  "version": "1.3.0",
-  "notes": "Download videos from YouTube and other video sites: paste the page link in Add URL and pick a quality (or audio only).\nNeeds yt-dlp, which is not bundled: install it and set its path in Options > Media. HD qualities also need FFmpeg.\nPause, resume, cancel and the per-download speed limit work for these downloads.",
-  "pub_date": "2026-11-27T21:51:11Z",
+  "version": "1.4.0",
+  "notes": "yt-dlp and FFmpeg are now included: nothing extra to install for YouTube and other video sites, HD video and MP3.\nNew Download video button on video players in your browser: pick a quality (highest first), audio only or MP3.\nThe browser extension now updates itself together with the app. This one time, after updating, open your browser's extensions page and click the reload arrow on SwiftDownload.",
+  "pub_date": "2026-11-28T00:43:49Z",
   "mandatory": true,
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRSs0YS9WTEFvakZwb2x3akp2WlNTYUcwck9SaFk4Mm9MS1JmRGJtWnIweTgzeVo0eG1kbnE3K2I5amJsODY5N3FiUmpYTE9EY0R5RG95N09rSjQ5N1FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODE2MjE1CWZpbGU6U3dpZnREb3dubG9hZF8xLjMuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS4zLjAKUHQrSTQzT3d3NW1STmQxUVVUcFZNS1lxM0NPVDNnbW53UEl3enJuUlFsanNCL0dnY3UxNFQvMzlEbXA1cG1mTkgyWGdwVWEydlI5WmJIblVWUjJtQ1E9PQo=",
-      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.3.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRTYwMWtqRDM3aUtPNDkwMzNpUXJVa3RGMklyU2toV2xoMFZOQVdQODArL0xNR0pvQkFRbWd5Z09JZ0FHMnNhMy9lNTR2ZUFUUG0vZHdGdnozbmF2QUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODI2MzM2CWZpbGU6U3dpZnREb3dubG9hZF8xLjQuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS40LjAKVHNJQlc1b05iajlIYzZMMXk1b09kNGdIWEhlSGE1cVpadkxVNWlSLzNPdXZUTUt5eit1M3JKcUJHbThRNmdqK3ZtdkpNeFBvbndKMnNUaGx4RU00RFE9PQo=",
+      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.4.0_x64-setup.exe"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SwiftDownload",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Downloads files, media, HLS/DASH streams and magnet links with the SwiftDownload desktop download manager.",
   "browser_specific_settings": {
     "gecko": {

@@ -7,6 +7,9 @@
  *   Only resource addresses and titles are sent to the extension's background script.
  * - Shows a small download button over video/audio players that have a usable source (a
  *   direct file, or an HLS/DASH stream the page loaded), and optionally over large images.
+ *   For players without one (YouTube and most video sites) it shows "Download video" when the
+ *   video starts and while the pointer is over it; the menu lists the qualities SwiftDownload
+ *   reads from the page address with yt-dlp (video from highest to lowest, audio, MP3).
  *   The UI lives in a closed shadow root in its own fixed layer, so it cannot affect the page
  *   layout or styles, and it sits in the top-right corner, away from player controls.
  */
@@ -199,8 +202,17 @@
     }
   });
 
-  function onMediaEvent() {
+  function onMediaEvent(e) {
     scheduleScan(300);
+    // A video started: offer the download button for a few seconds without waiting for the pointer.
+    const el = e && e.target;
+    if (!e || e.type !== 'play' || !(el instanceof HTMLVideoElement) || !s.floatingButton || adapter.floatingButton === false) return;
+    setTimeout(() => {
+      if (!active || menuOpen || el.paused || !visibleRect(el)) return;
+      void showFor(el).then(() => {
+        if (current === el) scheduleHide(7000);
+      });
+    }, 700);
   }
 
   // ------------------------------------------------------------------------ floating button
@@ -215,6 +227,12 @@
   let hideTimer = null;
   let menuOpen = false;
   const sourceCache = new WeakMap();
+  /**
+   * The background script is older than this page script. A browser keeps an unpacked
+   * extension's background script until the extension is reloaded, while page scripts are read
+   * from disk, so after an app update the two can differ until the user reloads the extension.
+   */
+  let staleBackground = false;
 
   const ICON =
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m6.5 10 5.5 5.5 5.5-5.5"/><path d="M5 20h14"/></svg>';
@@ -227,6 +245,10 @@
     .btn:hover, .btn:focus-visible { background: #2563eb; outline: none; transform: scale(1.06); }
     .btn.ok { background: #16a34a; }
     .btn.small { width: 28px; height: 28px; border-radius: 7px; }
+    .btn .lbl { display: none; }
+    .btn.wide { width: auto; gap: 7px; padding: 0 12px 0 9px; white-space: nowrap;
+      font: 600 12.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .btn.wide .lbl { display: inline; }
     .menu { position: fixed; display: none; pointer-events: auto; box-sizing: border-box; min-width: 250px; max-width: 360px;
       max-height: 340px; overflow: auto; padding: 4px; border-radius: 10px; background: #fff; color: #111827;
       border: 1px solid rgba(0,0,0,.12); box-shadow: 0 10px 30px rgba(0,0,0,.28);
@@ -249,7 +271,7 @@
     uiHost = document.createElement('swiftdownload-ui');
     uiHost.style.cssText = 'all:initial;position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none;';
     shadow = uiHost.attachShadow({ mode: 'closed' });
-    shadow.innerHTML = `<style>${CSS}</style><button class="btn" type="button" title="Download with SwiftDownload" aria-label="Download with SwiftDownload">${ICON}</button><button class="btn small img" type="button" title="Download image with SwiftDownload" aria-label="Download image with SwiftDownload">${ICON}</button><div class="menu" role="menu"></div>`;
+    shadow.innerHTML = `<style>${CSS}</style><button class="btn" type="button" title="Download with SwiftDownload" aria-label="Download with SwiftDownload">${ICON}<span class="lbl">Download video</span></button><button class="btn small img" type="button" title="Download image with SwiftDownload" aria-label="Download image with SwiftDownload">${ICON}</button><div class="menu" role="menu"></div>`;
     [btn, imgBtn] = shadow.querySelectorAll('.btn');
     menu = shadow.querySelector('.menu');
     btn.addEventListener('click', onPlayerButton);
@@ -299,13 +321,27 @@
     if (!options.length) {
       const resp = await send({ type: 'player-sources' });
       for (const st of (resp && resp.streams) || []) options.push({ kind: 'stream', item: st, label: `${st.method === 'hls' ? 'HLS' : 'DASH'} stream`, sub: st.title || C.fileNameFromUrl(st.url) || '' });
+      // A current background script always says whether page videos are possible (`site`).
+      staleBackground = !!resp && typeof resp === 'object' && !('site' in resp);
+      // Nothing the extension can download itself: SwiftDownload can read this page (yt-dlp).
+      if (!options.length && resp && (resp.site || staleBackground) && el.tagName === 'VIDEO' && isVideoPage()) options.push({ kind: 'page' });
     }
     sourceCache.set(el, { at: Date.now(), options });
     return options;
   }
 
+  /** Is this frame the page of one video (not a feed with many previews)? */
+  function isVideoPage() {
+    const own = A.forUrl(location.href);
+    try {
+      return own.pageVideo ? !!own.pageVideo(location.href) : true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function place(button, rect, inset) {
-    button.style.left = `${Math.round(Math.min(innerWidth - 40, Math.max(4, rect.right - button.offsetWidth - inset)))}px`;
+    button.style.left = `${Math.round(Math.min(innerWidth - button.offsetWidth - 4, Math.max(4, rect.right - button.offsetWidth - inset)))}px`;
     button.style.top = `${Math.round(Math.max(4, rect.top + inset))}px`;
   }
 
@@ -316,6 +352,7 @@
     ensureUi();
     attachUi();
     current = el;
+    btn.classList.toggle('wide', options.length === 1 && options[0].kind === 'page');
     btn.style.display = 'flex';
     btn.classList.remove('ok');
     reposition();
@@ -334,10 +371,10 @@
     }
   }
 
-  function scheduleHide() {
+  function scheduleHide(delay = 900) {
     if (menuOpen) return;
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(hideNow, 900);
+    hideTimer = setTimeout(hideNow, delay);
   }
 
   function hideNow() {
@@ -395,6 +432,7 @@
     b.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (e.isTrusted === false) return; // only a real click starts a download
       onClick();
     });
     menu.appendChild(b);
@@ -443,15 +481,52 @@
     if (estimates) menuNote('Sizes marked ≈ are estimates from the stream bitrate.');
   }
 
+  /** Qualities of the video on this page (read by SwiftDownload with yt-dlp), highest first. */
+  async function showPageFormats(el) {
+    const url = location.href;
+    menu.textContent = '';
+    if (staleBackground) return menuNote("SwiftDownload was updated, but the browser is still running the extension's old background script. Open the browser's extensions page, click the reload arrow on SwiftDownload, then reload this page.", true);
+    menuNote('Reading available qualities…');
+    const resp = await send({ type: 'page-formats', url });
+    if (!menuOpen) return;
+    // The page moved on to another video meanwhile (autoplay, a click in a single-page site):
+    // what was read belongs to the previous one, so read the page that is showing now.
+    if (location.href !== url) return showPageFormats(el);
+    menu.textContent = '';
+    if (!resp || !resp.ok || !resp.media) return menuNote((resp && resp.error) || 'SwiftDownload could not be reached.', true, () => void showPageFormats(el));
+    const m = resp.media;
+    const title = String(resp.title || mediaTitle(el) || pageTitle() || 'Video').slice(0, 300);
+    menuHead(`${title.slice(0, 60)}${m.durationSec ? ` · ${Math.floor(m.durationSec / 60)}:${String(Math.round(m.durationSec % 60)).padStart(2, '0')}` : ''}`);
+    const pick = (video, audio) => {
+      // Never download a video other than the one on screen: if the page changed while the menu
+      // was open, show the new page's qualities instead.
+      if (location.href !== url) return void showPageFormats(el);
+      void send({ type: 'page-download', url, video, audio, title }).then(done);
+    };
+    const size = (v) => (v.estimatedBytes ? `≈ ${C.humanSize(v.estimatedBytes)}` : '');
+    for (const v of Array.isArray(m.variants) ? m.variants : []) {
+      const fps = v.frameRate && v.frameRate > 30 ? Math.round(v.frameRate) : '';
+      const label = [`${v.label || 'Video'}${fps}`, v.container ? String(v.container).toUpperCase() : ''].filter(Boolean).join(' · ');
+      menuItem(label, ['Video', size(v)].filter(Boolean).join(' · '), () => pick(String(v.id), null));
+    }
+    for (const a of Array.isArray(m.audioTracks) ? m.audioTracks : []) {
+      if (a.id === 'mp3') menuItem('MP3', 'Audio only, converted to MP3', () => pick('none', 'mp3'));
+      else menuItem(['Audio only', a.container ? String(a.container).toUpperCase() : ''].filter(Boolean).join(' · '), ['Audio', size(a)].filter(Boolean).join(' · '), () => pick('none', 'audio'));
+    }
+    if (resp.note) menuNote(resp.note);
+  }
+
   async function onPlayerButton(e) {
     e.preventDefault();
     e.stopPropagation();
+    if (e.isTrusted === false) return;
     const el = current;
     if (!el) return;
     if (menuOpen) return closeMenu();
     const options = await sourcesFor(el, true);
     openMenu(btn);
     if (!options.length) return menuNote('No downloadable source was found for this player. It may be protected (DRM) or not supported.', true);
+    if (options.length === 1 && options[0].kind === 'page') return showPageFormats(el);
     if (options.length === 1 && options[0].kind === 'direct') {
       closeMenu();
       return done(await send({ type: 'download-url', url: options[0].url, title: mediaTitle(el) }));
@@ -459,7 +534,8 @@
     if (options.length === 1 && options[0].kind === 'stream') return showFormats(options[0].item);
     menuHead('Choose what to download');
     for (const o of options) {
-      if (o.kind === 'stream') menuItem(o.label, o.sub, () => void showFormats(o.item));
+      if (o.kind === 'page') menuItem('All qualities of this page', 'Video in every resolution, audio only, MP3', () => void showPageFormats(el));
+      else if (o.kind === 'stream') menuItem(o.label, o.sub, () => void showFormats(o.item));
       else if (o.kind === 'direct') menuItem(o.label, o.sub, () => void send({ type: 'download-url', url: o.url, title: mediaTitle(el) }).then(done));
       else menuItem(o.label, 'Open the toolbar popup to choose a format', () => void send({ type: 'download-url', url: o.url }).then(done));
     }

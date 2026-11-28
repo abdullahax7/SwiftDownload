@@ -134,7 +134,9 @@ function render() {
   const notices = [];
   if (!s.detect) notices.push('Media detection is turned off. Turn it on in Options.');
   else if (data.excluded) notices.push('Detection is turned off for this site (excluded in Options).');
-  if (data.adapter && data.adapter.unsupported) notices.push(data.adapter.limitations);
+  // Sites whose players have no file (YouTube): the page button reads the qualities with yt-dlp.
+  const viaPage = data.adapter && data.adapter.page && data.appStatus && Array.isArray(data.appStatus.features) && data.appStatus.features.includes('site');
+  if (data.adapter && data.adapter.unsupported) notices.push(viaPage ? 'Use the “Download video” button on the player to choose a quality (MP4, audio, MP3).' : data.adapter.limitations);
   if (!C.isHttp(data.pageUrl)) notices.push('Media cannot be detected on browser pages.');
   showNotice(notices.join(' '), false);
   $('site').textContent = data.adapter && data.adapter.id !== 'generic' ? `${data.adapter.name} rules` : '';
