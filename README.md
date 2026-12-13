@@ -4,11 +4,11 @@
 
 **A fast, segmented, resumable download manager for Windows, with a browser extension that finds the videos, audio and files on the pages you visit.**
 
-[![Download installer](https://img.shields.io/badge/Download-Windows%20installer-2563eb?style=for-the-badge&logo=windows)](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.0_x64-setup.exe)
-[![Portable](https://img.shields.io/badge/Portable-zip-475569?style=for-the-badge)](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-1.5.0-portable.zip)
+[![Download installer](https://img.shields.io/badge/Download-Windows%20installer-2563eb?style=for-the-badge&logo=windows)](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.1_x64-setup.exe)
+[![Portable](https://img.shields.io/badge/Portable-zip-475569?style=for-the-badge)](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-1.5.1-portable.zip)
 [![Extension](https://img.shields.io/badge/Extension-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Firefox-16a34a?style=for-the-badge)](#download)
 
-Version 1.5.0 · Windows 10/11 (64-bit) · Created with ❤️ by [Webxoo.com](https://webxoo.com)
+Version 1.5.1 · Windows 10/11 (64-bit) · Created with ❤️ by [Webxoo.com](https://webxoo.com)
 
 ![SwiftDownload](docs/screenshots/app.png)
 
@@ -54,10 +54,10 @@ Version 1.5.0 · Windows 10/11 (64-bit) · Created with ❤️ by [Webxoo.com](h
 
 | File | What it is | SHA-256 |
 | --- | --- | --- |
-| [`SwiftDownload_1.5.0_x64-setup.exe`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.0_x64-setup.exe) | Installer (per user, no admin rights needed) | `2ebca79639e8ebeb8c2dbc119b5b10111972e5907322c7e4abe4c042ba8c6f09` |
-| [`SwiftDownload-1.5.0-portable.zip`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-1.5.0-portable.zip) | Portable version: unzip and run | `9ec99c55990bca7ac068e0d9796650340e66181b7210cb13b80e9ed1f4f129c1` |
-| [`SwiftDownload-extension-chrome-edge.zip`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-extension-chrome-edge.zip) | Browser extension for Chrome, Edge, Brave and other Chromium browsers (also included in both downloads) | `c288299766b9dc56454ce03c5840d545de22dc73183b4870c7ebb57f788ff71c` |
-| [`SwiftDownload-extension-firefox.zip`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-extension-firefox.zip) | Browser extension for Firefox 128+ (also included in both downloads) | `46703ac24d753adac6500a3658ba1fc543035078cba640881390f563c8dacdb7` |
+| [`SwiftDownload_1.5.1_x64-setup.exe`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.1_x64-setup.exe) | Installer (per user, no admin rights needed) | `9a3ec6856e92e9bdab3544396689ed6c15fd6af4ca33a78494ae702eba77bcdf` |
+| [`SwiftDownload-1.5.1-portable.zip`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-1.5.1-portable.zip) | Portable version: unzip and run | `6b3f3f4fb2b2f99600574a4380f762040171361d3d490acd984116840b10f10b` |
+| [`SwiftDownload-extension-chrome-edge.zip`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-extension-chrome-edge.zip) | Browser extension for Chrome, Edge, Brave and other Chromium browsers (also included in both downloads) | `72741b896995f2c849d86c3c2dbdf0c1052696f2f88932d1a9d056704cb5ab6b` |
+| [`SwiftDownload-extension-firefox.zip`](https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload-extension-firefox.zip) | Browser extension for Firefox 128+ (also included in both downloads) | `2fb4c8f34ecf2d25a4c7fef68e5c8e90d774dffcdf7fa15a407bafeb20ea4018` |
 
 > The program isn't code-signed yet, so Windows SmartScreen may show "Windows protected your PC". Click **More info → Run anyway**. You can check the SHA-256 values above with `Get-FileHash <file>` in PowerShell.
 
@@ -66,9 +66,9 @@ Version 1.5.0 · Windows 10/11 (64-bit) · Created with ❤️ by [Webxoo.com](h
 ## Installation
 
 ### 1. Install the app
-Run `SwiftDownload_1.5.0_x64-setup.exe` and start SwiftDownload. It connects itself to Chrome, Edge, Brave, Chromium and Firefox for your Windows user.
+Run `SwiftDownload_1.5.1_x64-setup.exe` and start SwiftDownload. It connects itself to Chrome, Edge, Brave, Chromium and Firefox for your Windows user.
 
-Portable: unzip `SwiftDownload-1.5.0-portable.zip`, keep the files together, and run `SwiftDownload.exe`.
+Portable: unzip `SwiftDownload-1.5.1-portable.zip`, keep the files together, and run `SwiftDownload.exe`.
 
 ### 2. Install the browser extension
 The easiest way: in SwiftDownload, open **Options → Browser → Install in Google Chrome** (or Edge, Brave or Firefox). The browser's extensions page opens and the folder path is copied for you.
@@ -86,7 +86,7 @@ The easiest way: in SwiftDownload, open **Options → Browser → Install in Goo
 *Firefox removes temporary add-ons when it closes. A permanent install needs a Mozilla-signed version.*
 
 ### 3. Check the connection
-Click the SwiftDownload icon in the browser toolbar. It should say **Connected to SwiftDownload 1.5.0**.
+Click the SwiftDownload icon in the browser toolbar. It should say **Connected to SwiftDownload 1.5.1**.
 
 ### Updates
 From version 1.2.0 on, SwiftDownload keeps itself up to date: it checks this repository at startup and every 6 hours and installs new versions automatically. **Updates are required**: until the new version is installed the app can't be used, and running downloads pause and continue after the restart. If you have 1.1.0 or older, install the latest version once by hand; after that it updates itself.

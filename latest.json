@@ -1,12 +1,12 @@
 {
-  "version": "1.5.0",
-  "notes": "Newest downloads now appear at the top, and active downloads stay pinned above them.\nTaskbar icon shows overall download progress.\nThe Download complete window closes instantly when you click a button.\nResizable window that remembers its size, resizable and reorderable columns, and an optional left sidebar with counts.\nBatch URL import with number and letter ranges, drag and drop of .torrent files and link lists, and Ctrl+V to add.\nRefresh the address of an expired download and resume it, and optional clipboard link detection.\nPer-site headers, cookies and logins, per-download speed limit and queue order in Properties.\nCalculate MD5, SHA-1, SHA-256 and SHA-512 for finished files.\nAfter downloads finish: sleep, hibernate, exit, a sound, or a Defender scan.\nYouTube playlists, subtitles and embedded chapters, thumbnails and metadata.\nSearch and select several items in the media detector.\nTorrents keep seeding with ratio and time limits, with peer and tracker details in Properties.\nOptional updates no longer block the app; install them when your downloads finish.",
-  "pub_date": "2026-12-13T12:33:48Z",
+  "version": "1.5.1",
+  "notes": "Fixes: pasting and dropping link-list files (.csv, .lst, .list, .url) now works the same everywhere, and oversized .torrent files are rejected up front instead of failing later.\nInternal test fixes for torrent seeding settings.",
+  "pub_date": "2026-12-13T12:48:31Z",
   "mandatory": false,
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRTlaTFozb3M0Z1djdFA0S0liY1NORUZEajh3b3Vsa0NPSGl1cjIvRUdvNUNwV2dXTzd3bTNlTk5mdXgzalV2bEY2eWZOeGY0S283T2RBTGcyWUlwOGdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTY0NjEwCWZpbGU6U3dpZnREb3dubG9hZF8xLjUuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS41LjAKUktEN1ZCY1E3cUl1VU51L0RIc0xURG5vOGNBQWU2bFNOK2F5YjUxdWExWi96Tmxpakg0dUJKZ0hKY05ZeSt6RUxna2d3TGpuREIvdUFYWVdOOG45RGc9PQo=",
-      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRTNzd3F3QzhpOW9nb3c4bUFSUDc3UC9Lb2loUGpwZkFkU1BuRG1STm1KVmRZdlhWdzlSN1VNZitQRWsrWVVGdXUzQi9SY3A1VDZwdFZteTlrRHdHcmdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTY2MDc1CWZpbGU6U3dpZnREb3dubG9hZF8xLjUuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS41LjEKZ0M0Sk1SbkZId0M5cEFWRm85UHJYY084UEtYOENRamNjVHp4V0tRY1IwdWl1ejlXdThoT1VOdWJXUVhFbEtRUExmMHBvUHpvNnFmWklTdzRvNHl2QVE9PQo=",
+      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.1_x64-setup.exe"
     }
   }
 }

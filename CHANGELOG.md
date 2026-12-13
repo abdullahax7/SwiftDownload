@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+- Fixes: pasting and dropping link-list files (.csv, .lst, .list, .url) now works the same everywhere, and oversized .torrent files are rejected up front instead of failing later.
+- Internal test fixes for torrent seeding settings.
+
 ## 1.5.0
 
 - Newest downloads now appear at the top, and active downloads stay pinned above them.
