@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0
+
+- Newest downloads now appear at the top, and active downloads stay pinned above them.
+- Taskbar icon shows overall download progress.
+- The Download complete window closes instantly when you click a button.
+- Resizable window that remembers its size, resizable and reorderable columns, and an optional left sidebar with counts.
+- Batch URL import with number and letter ranges, drag and drop of .torrent files and link lists, and Ctrl+V to add.
+- Refresh the address of an expired download and resume it, and optional clipboard link detection.
+- Per-site headers, cookies and logins, per-download speed limit and queue order in Properties.
+- Calculate MD5, SHA-1, SHA-256 and SHA-512 for finished files.
+- After downloads finish: sleep, hibernate, exit, a sound, or a Defender scan.
+- YouTube playlists, subtitles and embedded chapters, thumbnails and metadata.
+- Search and select several items in the media detector.
+- Torrents keep seeding with ratio and time limits, with peer and tracker details in Properties.
+- Optional updates no longer block the app; install them when your downloads finish.
+
 ## 1.4.0
 
 - yt-dlp and FFmpeg are now included: nothing extra to install for YouTube and other video sites, HD video and MP3.

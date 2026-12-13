@@ -1,12 +1,12 @@
 {
-  "version": "1.4.0",
-  "notes": "yt-dlp and FFmpeg are now included: nothing extra to install for YouTube and other video sites, HD video and MP3.\nNew Download video button on video players in your browser: pick a quality (highest first), audio only or MP3.\nThe browser extension now updates itself together with the app. This one time, after updating, open your browser's extensions page and click the reload arrow on SwiftDownload.",
-  "pub_date": "2026-11-28T00:43:49Z",
-  "mandatory": true,
+  "version": "1.5.0",
+  "notes": "Newest downloads now appear at the top, and active downloads stay pinned above them.\nTaskbar icon shows overall download progress.\nThe Download complete window closes instantly when you click a button.\nResizable window that remembers its size, resizable and reorderable columns, and an optional left sidebar with counts.\nBatch URL import with number and letter ranges, drag and drop of .torrent files and link lists, and Ctrl+V to add.\nRefresh the address of an expired download and resume it, and optional clipboard link detection.\nPer-site headers, cookies and logins, per-download speed limit and queue order in Properties.\nCalculate MD5, SHA-1, SHA-256 and SHA-512 for finished files.\nAfter downloads finish: sleep, hibernate, exit, a sound, or a Defender scan.\nYouTube playlists, subtitles and embedded chapters, thumbnails and metadata.\nSearch and select several items in the media detector.\nTorrents keep seeding with ratio and time limits, with peer and tracker details in Properties.\nOptional updates no longer block the app; install them when your downloads finish.",
+  "pub_date": "2026-12-13T12:33:48Z",
+  "mandatory": false,
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRTYwMWtqRDM3aUtPNDkwMzNpUXJVa3RGMklyU2toV2xoMFZOQVdQODArL0xNR0pvQkFRbWd5Z09JZ0FHMnNhMy9lNTR2ZUFUUG0vZHdGdnozbmF2QUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODI2MzM2CWZpbGU6U3dpZnREb3dubG9hZF8xLjQuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS40LjAKVHNJQlc1b05iajlIYzZMMXk1b09kNGdIWEhlSGE1cVpadkxVNWlSLzNPdXZUTUt5eit1M3JKcUJHbThRNmdqK3ZtdkpNeFBvbndKMnNUaGx4RU00RFE9PQo=",
-      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.4.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRTlaTFozb3M0Z1djdFA0S0liY1NORUZEajh3b3Vsa0NPSGl1cjIvRUdvNUNwV2dXTzd3bTNlTk5mdXgzalV2bEY2eWZOeGY0S283T2RBTGcyWUlwOGdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTY0NjEwCWZpbGU6U3dpZnREb3dubG9hZF8xLjUuMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MS41LjAKUktEN1ZCY1E3cUl1VU51L0RIc0xURG5vOGNBQWU2bFNOK2F5YjUxdWExWi96Tmxpakg0dUJKZ0hKY05ZeSt6RUxna2d3TGpuREIvdUFYWVdOOG45RGc9PQo=",
+      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.0_x64-setup.exe"
     }
   }
 }
