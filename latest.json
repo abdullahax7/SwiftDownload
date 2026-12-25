@@ -1,12 +1,12 @@
 {
-  "version": "1.5.1",
-  "notes": "Fixes: pasting and dropping link-list files (.csv, .lst, .list, .url) now works the same everywhere, and oversized .torrent files are rejected up front instead of failing later.\nInternal test fixes for torrent seeding settings.",
-  "pub_date": "2026-12-13T12:48:31Z",
+  "version": "1.5.2",
+  "notes": "Browser extension: refreshed popup with a Pause/Resume toggle in place of the Take over checkbox, colored category icons, a version pill, and a modernized light/dark theme.",
+  "pub_date": "2026-12-25T19:55:02Z",
   "mandatory": false,
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRTNzd3F3QzhpOW9nb3c4bUFSUDc3UC9Lb2loUGpwZkFkU1BuRG1STm1KVmRZdlhWdzlSN1VNZitQRWsrWVVGdXUzQi9SY3A1VDZwdFZteTlrRHdHcmdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTY2MDc1CWZpbGU6U3dpZnREb3dubG9hZF8xLjUuMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MS41LjEKZ0M0Sk1SbkZId0M5cEFWRm85UHJYY084UEtYOENRamNjVHp4V0tRY1IwdWl1ejlXdThoT1VOdWJXUVhFbEtRUExmMHBvUHpvNnFmWklTdzRvNHl2QVE9PQo=",
-      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWEFFOWRHRWdtRTlLb2Z0RVE1VnR5a1MwS01uRU8rdkRmc0Q2QzN0S3luMmxEN09ydFIrWHBHcU5Rb0dkWDV0MXdKNFdrdk5sMXlYQ2N0Q0IvcTNoYUh2MnR2bS9LK1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjI4NDUzCWZpbGU6U3dpZnREb3dubG9hZF8xLjUuMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MS41LjIKcDZKSGhkL09VTnZNMG9QQXFOT2hNa3FMM3VnK1VyNHdkM2VWY1VKN2g4QmswZHQwcDdPMVpyckZYY1lnMG1ubFpaRlVnVWhSQ2JNWkVnTTFCSzRRQmc9PQo=",
+      "url": "https://github.com/abdullahax7/SwiftDownload/raw/main/downloads/SwiftDownload_1.5.2_x64-setup.exe"
     }
   }
 }

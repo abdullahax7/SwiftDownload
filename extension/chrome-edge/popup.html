@@ -6,21 +6,44 @@
     <link rel="stylesheet" href="ui.css" />
   </head>
   <body class="popup">
-    <header><img src="icons/icon32.png" alt="" width="20" height="20" /> SwiftDownload</header>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark"><img src="icons/icon32.png" alt="" width="20" height="20" /></span>
+        <span class="brand-name">SwiftDownload</span>
+      </div>
+      <span class="brand-version" id="version-pill" hidden></span>
+    </header>
+
     <div id="status" class="status-bar" role="status">
-      <span class="dot"></span><span class="text" id="status-text">Checking connection…</span>
-      <button id="reconnect" type="button" hidden>Reconnect</button>
+      <span class="dot"></span>
+      <span class="text" id="status-text">Checking connection…</span>
+      <button id="reconnect" type="button" class="link-btn" hidden>Reconnect</button>
     </div>
-    <label class="row"><input type="checkbox" id="intercept" /> Take over browser downloads</label>
+
+    <div class="pause-card" id="pause-card">
+      <div class="pause-info">
+        <div class="pause-title">Interception</div>
+        <div class="pause-sub" id="pause-sub">SwiftDownload is handling downloads.</div>
+      </div>
+      <button id="intercept-btn" type="button" class="pause-btn" aria-pressed="true" aria-label="Pause interception">
+        <svg class="pause-icon" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg class="play-icon" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span class="pause-label">Pause</span>
+      </button>
+    </div>
+
     <div id="notice" class="notice" hidden></div>
-    <div class="section-head"><span>On this page <span id="count" class="muted"></span></span></div>
+
+    <div class="section-head">
+      <span class="section-title">On this page <span id="count" class="count-chip" hidden></span></span>
+    </div>
     <div class="chips" id="filters" role="group" aria-label="Show"></div>
     <div class="list" id="list" aria-live="polite"></div>
+
     <footer>
-      <button id="options" type="button" class="secondary">Options</button>
+      <button id="options" type="button" class="ghost-btn">Options</button>
       <span class="muted small" id="site"></span>
     </footer>
-    <p class="credit">Created with <span class="heart" aria-label="love">♥</span> by <a href="https://webxoo.com" target="_blank" rel="noopener">Webxoo.com</a></p>
     <script src="classify.js"></script>
     <script src="popup.js"></script>
   </body>

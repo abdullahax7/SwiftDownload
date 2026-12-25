@@ -2,7 +2,39 @@ const ext = globalThis.browser ?? globalThis.chrome;
 const C = globalThis.SwiftClassify;
 const $ = (id) => document.getElementById(id);
 
-const ICONS = { video: '🎬', audio: '🎵', image: '🖼️', document: '📄', archive: '🗜️', other: '📦' };
+const CAT_ICONS = {
+  video: {
+    bg: 'rgba(37, 99, 235, 0.12)',
+    fg: '#2563eb',
+    svg: '<path d="M4 6a2 2 0 012-2h7a2 2 0 012 2v2.5l4-2v11l-4-2V18a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>'
+  },
+  audio: {
+    bg: 'rgba(190, 24, 93, 0.12)',
+    fg: '#be185d',
+    svg: '<path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+  },
+  image: {
+    bg: 'rgba(5, 150, 105, 0.12)',
+    fg: '#059669',
+    svg: '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
+  document: {
+    bg: 'rgba(55, 65, 81, 0.12)',
+    fg: '#374151',
+    svg: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+  },
+  archive: {
+    bg: 'rgba(180, 83, 9, 0.14)',
+    fg: '#b45309',
+    svg: '<path d="M4 4h16v4H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 8v12h14V8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 12h4v4h-4z" fill="none" stroke="currentColor" stroke-width="2"/>'
+  },
+  other: {
+    bg: 'rgba(71, 85, 105, 0.14)',
+    fg: '#475569',
+    svg: '<path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+  }
+};
+
 const FILTERS = [
   ['all', 'All'],
   ['video', 'Video'],
@@ -18,6 +50,7 @@ let tabId = -1;
 let data = null;
 let filter = 'all';
 let openFormats = null;
+let intercepting = true;
 
 function send(msg) {
   return Promise.resolve(ext.runtime.sendMessage({ ...msg, tabId })).catch((e) => ({ ok: false, error: String((e && e.message) || e) }));
@@ -30,11 +63,25 @@ function el(tag, props = {}, children = []) {
   return e;
 }
 
+function catChip(category) {
+  const cfg = CAT_ICONS[category] || CAT_ICONS.other;
+  const span = el('span', { className: 'cat-chip' });
+  span.style.background = cfg.bg;
+  span.style.color = cfg.fg;
+  span.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${cfg.svg}</svg>`;
+  return span;
+}
+
 function renderStatus(st) {
   const bar = $('status');
   const text = $('status-text');
   bar.className = 'status-bar';
   $('reconnect').hidden = true;
+  if (!intercepting) {
+    bar.classList.add('paused');
+    text.textContent = 'Interception paused — downloads go to the browser';
+    return;
+  }
   if (!st || st.state === 'unknown') {
     text.textContent = 'Checking connection…';
     return;
@@ -47,6 +94,25 @@ function renderStatus(st) {
   bar.classList.add('problem');
   text.textContent = st.message || 'SwiftDownload is not reachable.';
   $('reconnect').hidden = false;
+}
+
+function renderPauseState() {
+  const btn = $('intercept-btn');
+  const card = $('pause-card');
+  const sub = $('pause-sub');
+  const label = btn.querySelector('.pause-label');
+  btn.setAttribute('aria-pressed', intercepting ? 'true' : 'false');
+  if (intercepting) {
+    card.classList.remove('paused');
+    label.textContent = 'Pause';
+    btn.setAttribute('aria-label', 'Pause interception');
+    sub.textContent = 'SwiftDownload is handling downloads on this browser.';
+  } else {
+    card.classList.add('paused');
+    label.textContent = 'Resume';
+    btn.setAttribute('aria-label', 'Resume interception');
+    sub.textContent = 'Paused — your browser will download files normally.';
+  }
 }
 
 function title(item) {
@@ -157,7 +223,13 @@ function render() {
   $('filters').hidden = present.size < 2;
 
   const items = data.items.filter((i) => filter === 'all' || i.category === filter);
-  $('count').textContent = data.items.length ? `(${data.items.length})` : '';
+  const count = $('count');
+  if (data.items.length) {
+    count.textContent = String(data.items.length);
+    count.hidden = false;
+  } else {
+    count.hidden = true;
+  }
   if (!items.length) {
     const msg = data.excluded || !s.detect ? '' : 'No downloadable media found on this page yet. Start playing a video, or choose more file types in Options.';
     $('list').replaceChildren(el('div', { className: 'empty muted' }, msg));
@@ -167,7 +239,7 @@ function render() {
     ...items.map((item) => {
       const btn = el('button', { type: 'button', textContent: item.method === 'direct' ? 'Download' : openFormats === item.id ? 'Close' : 'Formats' });
       const row = el('div', { className: 'item' }, [
-        el('span', { className: 'icon', textContent: ICONS[item.category] || ICONS.other }),
+        catChip(item.category),
         el('div', {}, [el('div', { className: 'title', title: item.url, textContent: title(item) }), el('div', { className: 'meta', textContent: meta(item) })]),
         btn
       ]);
@@ -198,7 +270,20 @@ async function refreshStatus() {
   renderStatus(await send({ type: 'ping' }));
 }
 
+function setVersionPill() {
+  try {
+    const v = ext.runtime.getManifest().version;
+    if (v) {
+      $('version-pill').textContent = `v${v}`;
+      $('version-pill').hidden = false;
+    }
+  } catch (e) {
+    // ignore
+  }
+}
+
 async function init() {
+  setVersionPill();
   // popup.html?tab=<id> shows another tab's media (used when the popup is opened as a page).
   const forced = Number(new URLSearchParams(location.search).get('tab'));
   if (Number.isInteger(forced) && forced > 0) tabId = forced;
@@ -207,8 +292,15 @@ async function init() {
     tabId = tab ? tab.id : -1;
   }
   const s = await ext.storage.local.get({ intercept: true });
-  $('intercept').checked = s.intercept;
-  $('intercept').addEventListener('change', () => ext.storage.local.set({ intercept: $('intercept').checked }));
+  intercepting = !!s.intercept;
+  renderPauseState();
+  $('intercept-btn').addEventListener('click', () => {
+    intercepting = !intercepting;
+    renderPauseState();
+    ext.storage.local.set({ intercept: intercepting });
+    renderStatus(intercepting ? undefined : null);
+    if (intercepting) void refreshStatus();
+  });
   $('options').addEventListener('click', () => ext.runtime.openOptionsPage());
   $('reconnect').addEventListener('click', async () => {
     await refreshStatus();
@@ -234,6 +326,11 @@ async function init() {
   ext.storage.onChanged.addListener((changes, area) => {
     if (area === 'session' && changes.tabs && openFormats === null) void load();
     if (area === 'session' && changes.appStatus) renderStatus(changes.appStatus.newValue);
+    if (area === 'local' && changes.intercept) {
+      intercepting = !!changes.intercept.newValue;
+      renderPauseState();
+      renderStatus();
+    }
   });
 }
 

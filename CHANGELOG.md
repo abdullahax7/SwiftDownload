@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+- Browser extension: refreshed popup with a Pause/Resume toggle in place of the Take over checkbox, colored category icons, a version pill, and a modernized light/dark theme.
+
 ## 1.5.1
 
 - Fixes: pasting and dropping link-list files (.csv, .lst, .list, .url) now works the same everywhere, and oversized .torrent files are rejected up front instead of failing later.
